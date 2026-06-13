@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, exportUrl } from "../lib/api";
+import { api, exportUrl, DEMO_MODE } from "../lib/api";
 import type { PnLReport } from "../lib/types";
 import { StatusBadge, formatNumber, formatPct } from "../components/StatusBadge";
+import { exportPnLCsv } from "../lib/exportClient";
 import { useAuth } from "../context/AuthContext";
 
 const PERIODS = [
@@ -59,12 +60,20 @@ export function PnL() {
             ))}
           </select>
         </label>
-        <a className="btn" href={exportUrl(`/api/export/pnl/${period}.xlsx`)} target="_blank" rel="noreferrer">
-          Экспорт Excel
-        </a>
-        <a className="btn" href={exportUrl(`/api/export/pnl/${period}.pdf`)} target="_blank" rel="noreferrer">
-          Экспорт PDF
-        </a>
+        {DEMO_MODE ? (
+          <button className="btn" onClick={() => report && exportPnLCsv(report)}>
+            Экспорт CSV
+          </button>
+        ) : (
+          <>
+            <a className="btn" href={exportUrl(`/api/export/pnl/${period}.xlsx`)} target="_blank" rel="noreferrer">
+              Экспорт Excel
+            </a>
+            <a className="btn" href={exportUrl(`/api/export/pnl/${period}.pdf`)} target="_blank" rel="noreferrer">
+              Экспорт PDF
+            </a>
+          </>
+        )}
         {!canEdit && <span style={{ color: "#64748b", fontSize: 13 }}>Режим просмотра — редактирование недоступно для вашей роли</span>}
       </div>
 

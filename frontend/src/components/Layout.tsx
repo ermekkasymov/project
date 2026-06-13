@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { DEMO_MODE } from "../lib/api";
 import { ROLE_LABELS, useAuth } from "../context/AuthContext";
 
 const NAV_ITEMS = [
@@ -33,6 +34,11 @@ export function Layout() {
         </button>
       </aside>
       <main className="main-content">
+        {DEMO_MODE && (
+          <div className="alert-banner alert-green" style={{ background: "#e0e7ff", color: "#3730a3", borderColor: "#a5b4fc" }}>
+            Демо-режим: данные зашиты в браузере (без backend). Изменения сохраняются только до перезагрузки страницы.
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

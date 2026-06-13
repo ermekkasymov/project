@@ -1,4 +1,8 @@
+import { mockGet, mockLogin, mockPost, mockPut } from "./mock";
+
 const BASE_URL = "http://localhost:8000";
+
+export const DEMO_MODE = import.meta.env.VITE_DEMO === "true";
 
 export function getToken(): string | null {
   return localStorage.getItem("token");
@@ -35,14 +39,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>(path),
+  get: <T>(path: string) => (DEMO_MODE ? mockGet<T>(path) : request<T>(path)),
   post: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: "POST", body: JSON.stringify(body) }),
+    DEMO_MODE ? mockPost<T>(path, body) : request<T>(path, { method: "POST", body: JSON.stringify(body) }),
   put: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: "PUT", body: JSON.stringify(body) }),
+    DEMO_MODE ? mockPut<T>(path, body) : request<T>(path, { method: "PUT", body: JSON.stringify(body) }),
 };
 
 export async function login(username: string, password: string) {
+  if (DEMO_MODE) return mockLogin(username, password);
   const body = new URLSearchParams({ username, password });
   return request<{ access_token: string; username: string; full_name: string; role: string }>(
     "/api/auth/login",

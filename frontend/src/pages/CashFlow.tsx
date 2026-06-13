@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, exportUrl } from "../lib/api";
+import { api, exportUrl, DEMO_MODE } from "../lib/api";
 import type { CashFlowItem, CashFlowReport } from "../lib/types";
 import { formatNumber } from "../components/StatusBadge";
+import { exportCashFlowCsv } from "../lib/exportClient";
 import { useAuth } from "../context/AuthContext";
 
 const BLOCK_LABELS: Record<string, string> = {
@@ -82,12 +83,20 @@ export function CashFlow() {
             <option value="plan">План</option>
           </select>
         </label>
-        <a className="btn" href={exportUrl(`/api/export/cashflow/${valueType}.xlsx`)} target="_blank" rel="noreferrer">
-          Экспорт Excel
-        </a>
-        <a className="btn" href={exportUrl(`/api/export/cashflow/${valueType}.pdf`)} target="_blank" rel="noreferrer">
-          Экспорт PDF
-        </a>
+        {DEMO_MODE ? (
+          <button className="btn" onClick={() => report && exportCashFlowCsv(report)}>
+            Экспорт CSV
+          </button>
+        ) : (
+          <>
+            <a className="btn" href={exportUrl(`/api/export/cashflow/${valueType}.xlsx`)} target="_blank" rel="noreferrer">
+              Экспорт Excel
+            </a>
+            <a className="btn" href={exportUrl(`/api/export/cashflow/${valueType}.pdf`)} target="_blank" rel="noreferrer">
+              Экспорт PDF
+            </a>
+          </>
+        )}
         {!canEdit && <span style={{ color: "#64748b", fontSize: 13 }}>Режим просмотра — редактирование недоступно для вашей роли</span>}
       </div>
 

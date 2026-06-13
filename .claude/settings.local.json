@@ -26,7 +26,19 @@
       "Bash(curl -s -o cf_test.pdf -w \"%{http_code} %{size_download}\\\\n\" \"http://localhost:8000/api/export/cashflow/actual.pdf\")",
       "Bash(rm -f pnl_test.xlsx pnl_test.pdf cf_test.xlsx cf_test.pdf)",
       "Bash(git init *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git rm *)",
+      "Bash(echo \".claude/\")",
+      "Bash(git config *)",
+      "Bash(git commit -q -m ' *)",
+      "Bash(git branch *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Bash(VITE_DEMO=true VITE_BASE=/project/ npm run build)",
+      "Bash(npm ci *)",
+      "Bash(ls node_modules/@rolldown/)",
+      "Bash(ls node_modules/rolldown/dist/shared/*.node)",
+      "Bash(ls node_modules/@rolldown/binding-win32-x64-msvc/)"
     ]
   }
 }
