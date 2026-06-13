@@ -28,7 +28,10 @@ jobs:
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
+        # npm install (а не ci): lockfile сгенерирован на Windows и не содержит
+        # native-binding для Linux (известный баг npm с optional deps).
+        # npm install подтягивает правильный binding под платформу раннера.
+        run: npm install --no-audit --no-fund
 
       - name: Build (demo mode)
         working-directory: frontend
