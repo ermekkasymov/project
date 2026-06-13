@@ -3,6 +3,9 @@ name: Deploy frontend demo to GitHub Pages
 on:
   push:
     branches: [main]
+    paths:
+      - "frontend/dist/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -14,35 +17,16 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Публикуем заранее собранный frontend/dist (демо-режим, без backend).
+# Сборка делается локально, чтобы избежать проблем с native-binding rolldown в CI.
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        working-directory: frontend
-        # npm install (а не ci): lockfile сгенерирован на Windows и не содержит
-        # native-binding для Linux (известный баг npm с optional deps).
-        # npm install подтягивает правильный binding под платформу раннера.
-        run: npm install --no-audit --no-fund
-
-      - name: Build (demo mode)
-        working-directory: frontend
-        env:
-          VITE_DEMO: "true"
-          VITE_BASE: "/project/"
-        run: npm run build
-
-      - name: SPA fallback (404 -> index)
-        working-directory: frontend
-        run: cp dist/index.html dist/404.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -53,13 +37,6 @@ jobs:
         with:
           path: frontend/dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
